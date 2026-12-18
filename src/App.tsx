@@ -95,6 +95,7 @@ export function App() {
   return (
     <div className={cx('app', !ui.sidebar && 'collapsed')}>
       <Sidebar route={route} go={go} />
+      {ui.sidebar && <div className="scrim" onClick={() => ui.setSidebar(false)} />}
       <main className="main">
         <div className="topbar">
           {!ui.sidebar && <button className="icon-btn" title="Show sidebar ([)" onClick={() => ui.setSidebar(true)}><Icon name="menu" /></button>}

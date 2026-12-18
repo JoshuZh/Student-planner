@@ -31,8 +31,14 @@ describe('parseQuickAdd', () => {
     const p = parseQuickAdd('Call mum at 9', now);
     expect(p.due).toEqual(new Date(2026, 11, 17, 9, 0));
   });
-  it('same weekday means next week', () => {
-    expect(parseQuickAdd('Lab wednesday', now).due).toEqual(new Date(2026, 11, 23));
+  it('same weekday means today, "next" adds a week', () => {
+    expect(parseQuickAdd('Lab wednesday', now).due).toEqual(new Date(2026, 11, 16));
+    expect(parseQuickAdd('Lab next fri', now).due).toEqual(new Date(2026, 11, 25));
+  });
+  it('finds a time after a bare number', () => {
+    const p = parseQuickAdd('Problem set 7 tomorrow 5pm', now);
+    expect(p.title).toBe('Problem set 7');
+    expect(p.due).toEqual(new Date(2026, 11, 17, 17, 0));
   });
   it('supports in N days and 24h time', () => {
     const p = parseQuickAdd('Quiz in 3 days 14:30', now);

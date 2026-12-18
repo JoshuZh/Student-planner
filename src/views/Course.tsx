@@ -59,7 +59,7 @@ function Grades({ courseId }: { courseId: string }) {
         <div className="stat"><div className="v">{s.earned.toFixed(1)}<span className="small muted"> / {s.gradedWeight}</span></div><div className="l">Points banked</div></div>
         <div className="stat">
           <div className="v" style={{ color: s.needed !== undefined && s.needed > 100 ? 'var(--danger)' : undefined }}>{s.needed !== undefined ? Math.max(0, s.needed).toFixed(1) + '%' : '–'}</div>
-          <div className="l">Needed on the rest for <input type="number" value={target} onChange={(e) => setTarget(Number(e.target.value))} style={{ width: 44, border: 0, borderBottom: '1px solid var(--border)', background: 'transparent' }} aria-label="Target grade" />%</div>
+          <div className="l" style={{ whiteSpace: "nowrap" }}>Needed on the rest for <input type="number" value={target} onChange={(e) => setTarget(Number(e.target.value))} style={{ width: 34, border: 0, borderBottom: '1px solid var(--border)', background: 'transparent' }} aria-label="Target grade" />%</div>
         </div>
       </div>
       <Section title="Assessments" count={items.length} action={s.totalWeight !== 100 && items.length ? <span className="small faint">Weights add up to {s.totalWeight}%</span> : undefined}>

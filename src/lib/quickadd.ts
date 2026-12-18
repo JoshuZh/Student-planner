@@ -46,25 +46,26 @@ export function parseQuickAdd(input: string, now = new Date()): Parsed {
   take(new RegExp(`\\s(next\\s+)?${WD}(?=\\s)`, 'i'), (m) => {
     const target = weekdayIndex(m[2]);
     let diff = (target - today.getDay() + 7) % 7;
-    if (diff === 0) diff = 7;
-    if (m[1]) diff += diff < 7 ? 7 : 0;
+    if (m[1]) diff += 7; // "next fri" = the one after this week's
     day = addDays(today, diff);
   });
   take(/\s(\d{4})-(\d{2})-(\d{2})(?=\s)/, (m) => { day = new Date(+m[1], +m[2] - 1, +m[3]); });
   take(new RegExp(`\\s(\\d{1,2})(?:st|nd|rd|th)?\\s+${MON}(?=\\s)`, 'i'), (m) => { day = monthDay(+m[1], m[2], today); });
   take(new RegExp(`\\s${MON}\\s+(\\d{1,2})(?:st|nd|rd|th)?(?=\\s)`, 'i'), (m) => { day = monthDay(+m[2], m[1], today); });
 
-  take(new RegExp(`\\s${TIME}(?=\\s)`, 'i'), (m) => {
+  // Times: scan every candidate so a bare number earlier in the title ("set 7 5pm") doesn't block a later time.
+  for (const m of text.matchAll(new RegExp(`\\s${TIME}(?=\\s)`, 'gi'))) {
     const [, h, mm, ap] = m;
-    const explicit = ap || mm || /at\s/i.test(m[0]);
-    if (!explicit) return false; // a bare number is probably part of the title
+    if (!(ap || mm || /at\s/i.test(m[0]))) continue; // a bare number is probably part of the title
     let H = Number(h);
-    if (H > 23 || (mm && Number(mm) > 59)) return false;
+    if (H > 23 || (mm && Number(mm) > 59) || (ap && H > 12)) continue;
     if (ap?.toLowerCase() === 'pm' && H < 12) H += 12;
     if (ap?.toLowerCase() === 'am' && H === 12) H = 0;
     hour = H;
     minute = mm ? Number(mm) : 0;
-  });
+    text = text.slice(0, m.index) + ' ' + text.slice(m.index! + m[0].length);
+    break;
+  }
 
   if (hour !== undefined && !day) {
     day = today;

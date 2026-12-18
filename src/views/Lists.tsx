@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useStore } from '../store';
 import { QuickAdd, Section, TaskList } from '../components/Tasks';
+import { sampleData } from '../sample';
 import { addDays, daysBetween, fmtTime, relDay, sameDay, startOfDay } from '../lib/date';
 import type { CalEvent } from '../types';
 
@@ -48,6 +49,7 @@ export function Today() {
         {' · '}{today.length + overdue.length} to do{doneToday.length ? ` · ${doneToday.length} done` : ''}{focus ? ` · ${focus} min focused` : ''}
       </div>
       <QuickAdd defaultDue={startOfDay(now)} />
+      {!state.tasks.length && !state.feeds.length && <Welcome />}
       {overdue.length > 0 && <Section title="Overdue" count={overdue.length} danger><TaskList tasks={overdue} /></Section>}
       <Section title="Today" count={today.length}>
         <TaskList tasks={today} empty={overdue.length ? 'Nothing else due today.' : 'All clear for today. Enjoy it ✨'} />
@@ -55,6 +57,20 @@ export function Today() {
       {events.length > 0 && <Section title="Schedule" count={events.length}>{events.map((e) => <EventRow key={e.id} e={e} />)}</Section>}
       {soon.length > 0 && <Section title="Coming up" count={soon.length}><TaskList tasks={soon} /></Section>}
       {doneToday.length > 0 && <Section title="Completed today" count={doneToday.length}><TaskList tasks={doneToday} /></Section>}
+    </div>
+  );
+}
+
+function Welcome() {
+  const { update } = useStore();
+  return (
+    <div className="card" style={{ marginTop: 18 }}>
+      <div style={{ fontWeight: 600, marginBottom: 4 }}>Welcome to your planner 👋</div>
+      <div className="small muted" style={{ marginBottom: 12 }}>Type a task above, connect your Canvas, Moodle or Outlook calendar to pull in assignments and classes, or explore with sample data.</div>
+      <div className="row">
+        <a className="btn primary" href="#/integrations">Connect a calendar</a>
+        <button className="btn outline" onClick={() => update((s) => sampleData(s))}>Try sample data</button>
+      </div>
     </div>
   );
 }
