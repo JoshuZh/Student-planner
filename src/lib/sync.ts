@@ -1,5 +1,6 @@
 import type { CalEvent, Course, Feed, State, Task } from '../types';
 import { cleanTitle, guessCourse, isAssignment, normaliseFeedUrl, parseIcs, type IcsEvent } from './ics';
+import { courseCode, findCourse } from './classes';
 import { uid, pickColor } from './util';
 
 export async function fetchFeed(url: string): Promise<string> {
@@ -16,10 +17,12 @@ export async function fetchFeed(url: string): Promise<string> {
 export function mergeFeed(state: State, feed: Feed, evs: IcsEvent[], now = new Date()): State {
   const courses: Course[] = [...state.courses];
   const courseFor = (ev: IcsEvent) => {
-    const name = guessCourse(ev);
-    if (!name) return undefined;
-    const short = name.split(/\s+-\s+/)[0].trim();
-    let c = courses.find((x) => x.name.toLowerCase() === short.toLowerCase());
+    // Outlook uses categories for colour labels, not courses.
+    const labelled = guessCourse(feed.kind === 'outlook' || feed.kind === 'teams' ? { ...ev, categories: undefined } : ev);
+    const code = courseCode(labelled) ?? courseCode(ev.title) ?? (feed.kind === 'timetable' ? courseCode(ev.description) : undefined);
+    const short = code ?? labelled?.split(/\s+-\s+/)[0].trim();
+    if (!short) return undefined;
+    let c = findCourse(courses, short);
     if (!c) { c = { id: uid(), name: short, color: pickColor(courses.length) }; courses.push(c); }
     return c.id;
   };

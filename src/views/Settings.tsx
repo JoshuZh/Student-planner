@@ -1,6 +1,7 @@
 import { useStore, initialState } from '../store';
 import { useUI } from '../ui';
 import { sampleData } from '../sample';
+import { disconnect } from '../lib/connect/connections';
 import type { State } from '../types';
 
 export function Settings() {
@@ -52,13 +53,13 @@ export function Settings() {
         <label className="btn outline">Import backup<input type="file" accept="application/json,.json" hidden onChange={(e) => e.target.files?.[0] && importData(e.target.files[0])} /></label>
         <button className="btn outline" onClick={() => { update((s) => sampleData(s)); toast('Sample data added', true); }}>Add sample data</button>
         <span className="spacer" />
-        <button className="btn danger" onClick={() => { update(() => initialState()); toast('All data cleared', true); }}>Clear everything</button>
+        <button className="btn danger" onClick={() => { disconnect('notion'); disconnect('obsidian'); update(() => initialState()); toast('All data cleared', true); }}>Clear everything</button>
       </div>
 
       <h2>Keyboard shortcuts</h2>
       <table className="tbl small">
         <tbody>
-          {[['Ctrl/⌘ K', 'Search and commands'], ['Q', 'Add a task'], ['G then T / U / A / C / F / N', 'Go to Today, Upcoming, All, Calendar, Focus, Notes'], ['Esc', 'Close panel'], ['Ctrl/⌘ Z', 'Undo']].map(([k, d]) => (
+          {[['Ctrl/⌘ K', 'Search and commands'], ['Q', 'Add a task'], ['G then T / U / A / C / W / F / N', 'Go to Today, Upcoming, All, Calendar, Timetable, Focus, Notes'], ['Esc', 'Close panel'], ['Ctrl/⌘ Z', 'Undo']].map(([k, d]) => (
             <tr key={k}><td style={{ width: 220 }}><span className="kbd">{k}</span></td><td>{d}</td></tr>
           ))}
         </tbody>

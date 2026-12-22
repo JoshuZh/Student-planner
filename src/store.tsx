@@ -8,6 +8,8 @@ export const initialState = (): State => ({
   courses: [],
   tasks: [],
   events: [],
+  classes: [],
+  offers: {},
   feeds: [],
   sessions: [],
   notes: [],
@@ -28,11 +30,14 @@ export function load(): State {
 }
 
 type Update = (fn: (s: State) => State) => void;
-interface Ctx { state: State; update: Update; undo: () => void; canUndo: boolean }
+interface Ctx { state: State; /** Latest state, for code that outlives a render. */ getState: () => State; update: Update; undo: () => void; canUndo: boolean }
 const StoreCtx = createContext<Ctx | null>(null);
 
 export function StoreProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<State>(load);
+  const latest = useRef(state);
+  latest.current = state;
+  const getState = useCallback(() => latest.current, []);
   const history = useRef<State[]>([]);
   const [canUndo, setCanUndo] = useState(false);
 
@@ -62,7 +67,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     setCanUndo(history.current.length > 0);
   }, []);
 
-  return <StoreCtx.Provider value={{ state, update, undo, canUndo }}>{children}</StoreCtx.Provider>;
+  return <StoreCtx.Provider value={{ state, getState, update, undo, canUndo }}>{children}</StoreCtx.Provider>;
 }
 
 export function useStore() {

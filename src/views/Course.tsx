@@ -28,7 +28,7 @@ export function CourseView({ id, go }: { id: string; go: (r: string) => void }) 
         ))}
         <span className="spacer" />
         <button className="btn small" onClick={() => {
-          update((s) => ({ ...s, courses: s.courses.filter((x) => x.id !== id), tasks: s.tasks.map((t) => (t.courseId === id ? { ...t, courseId: undefined } : t)), grades: s.grades.filter((g) => g.courseId !== id) }));
+          update((s) => ({ ...s, courses: s.courses.filter((x) => x.id !== id), tasks: s.tasks.map((t) => (t.courseId === id ? { ...t, courseId: undefined } : t)), grades: s.grades.filter((g) => g.courseId !== id), classes: s.classes.filter((k) => k.courseId !== id), offers: Object.fromEntries(Object.entries(s.offers).filter(([k]) => k !== id)) }));
           go('today'); toast(`Deleted ${c.name}`, true);
         }}><Icon name="trash" size={14} /> Delete course</button>
       </div>
