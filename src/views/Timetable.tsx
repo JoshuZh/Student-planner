@@ -232,7 +232,7 @@ function UnswFill({ onFilled }: { onFilled: (d?: Date) => void }) {
   return (
     <>
       <h2>UNSW class times</h2>
-      <div className="hint" style={{ marginBottom: 10 }}>Looks up every class a course runs, picks a set that doesn't clash, and lets you swap to the ones you're enrolled in. Uses the same public data as Notangles.</div>
+      <div className="hint" style={{ marginBottom: 10 }}>Looks up every class a course runs, picks times that clash as little as possible around what's already there, and lets you swap to the ones you're enrolled in. Clashes are outlined in red. Uses the same public data as Notangles.</div>
       <form className="row" onSubmit={add}>
         <select className="input" style={{ width: 'auto' }} aria-label="Term" value={`${pick.term} ${pick.year}`} onChange={(e) => { const [term, year] = e.target.value.split(' '); setTerm({ term, year: Number(year) }); }}>
           {[y, y + 1].flatMap((yr) => UNSW_TERMS.map((t) => <option key={t + yr} value={`${t} ${yr}`}>{t === 'U1' ? 'Summer' : t} {yr}</option>))}
