@@ -3,6 +3,7 @@ import { useStore } from '../store';
 import { QuickAdd, Section, TaskList } from '../components/Tasks';
 import { sampleData } from '../sample';
 import { addDays, daysBetween, fmtTime, relDay, sameDay, startOfDay } from '../lib/date';
+import { eventsOn } from '../lib/classes';
 import type { CalEvent } from '../types';
 
 function EventRow({ e }: { e: CalEvent }) {
@@ -22,9 +23,6 @@ function EventRow({ e }: { e: CalEvent }) {
   );
 }
 
-export const eventsOn = (events: CalEvent[], d: Date) =>
-  events.filter((e) => sameDay(new Date(e.start), d)).sort((a, b) => a.start.localeCompare(b.start));
-
 function greeting() {
   const h = new Date().getHours();
   return h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
@@ -37,7 +35,7 @@ export function Today() {
   const overdue = open.filter((t) => daysBetween(now, new Date(t.due!)) < 0);
   const today = open.filter((t) => daysBetween(now, new Date(t.due!)) === 0);
   const doneToday = state.tasks.filter((t) => t.done && t.doneAt && sameDay(new Date(t.doneAt), now));
-  const events = eventsOn(state.events, now);
+  const events = eventsOn(state, now);
   const focus = state.sessions.filter((s) => sameDay(new Date(s.start), now)).reduce((a, s) => a + s.minutes, 0);
   const soon = state.tasks.filter((t) => !t.done && t.due && daysBetween(now, new Date(t.due)) > 0 && daysBetween(now, new Date(t.due)) <= 3);
 
@@ -91,7 +89,7 @@ export function Upcoming() {
       {overdue.length > 0 && <Section title="Overdue" count={overdue.length} danger><TaskList tasks={overdue} /></Section>}
       {days.map((d, i) => {
         const ts = open.filter((t) => t.due && sameDay(new Date(t.due), d));
-        const es = eventsOn(state.events, d);
+        const es = eventsOn(state, d);
         if (i > 1 && !ts.length && !es.length) return null;
         return (
           <Section key={d.toISOString()} title={relDay(d)} count={ts.length || undefined}

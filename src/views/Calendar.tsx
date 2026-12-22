@@ -6,7 +6,7 @@ import { addDays, fmtTime, sameDay, startOfDay, startOfWeek } from '../lib/date'
 import { parseQuickAdd } from '../lib/quickadd';
 import { cx } from '../lib/util';
 import { Icon } from '../components/Icon';
-import { eventsOn } from './Lists';
+import { eventsOn } from '../lib/classes';
 import type { CalEvent, Task } from '../types';
 
 type Mode = 'month' | 'week';
@@ -86,7 +86,7 @@ export function Calendar() {
         <div className="month">
           {dow.map((d) => <div key={d} className="dow">{d}</div>)}
           {days.map((d) => {
-            const items = [...eventsOn(state.events, d).map(evView), ...tasksOn(d).map(taskView)];
+            const items = [...eventsOn(state, d).map(evView), ...tasksOn(d).map(taskView)];
             return (
               <div key={d.toISOString()} className={cx('cell', d.getMonth() !== cursor.getMonth() && 'out', sameDay(d, today) && 'today')} onClick={() => setAdding(d)}>
                 <span className="num">{d.getDate()}</span>
@@ -103,7 +103,7 @@ export function Calendar() {
               <div className="wcol-head" onClick={() => setAdding(d)} title="Add task">
                 {d.toLocaleDateString(undefined, { weekday: 'short' })}<span className="big">{d.getDate()}</span>
               </div>
-              {eventsOn(state.events, d).map((e) => (
+              {eventsOn(state, d).map((e) => (
                 <div key={e.id} className="wcard" style={{ ['--c' as string]: colorOf(e) }} onClick={() => e.url && window.open(e.url, '_blank')}>
                   <div className="t">{e.allDay ? 'All day' : `${fmtTime(new Date(e.start))}${e.end ? ' – ' + fmtTime(new Date(e.end)) : ''}`}</div>
                   {e.title}{e.location && <div className="t">{e.location}</div>}

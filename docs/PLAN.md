@@ -20,6 +20,8 @@ Inspiration: Todoist (fast capture, Today/Upcoming) + Notion (quiet typography, 
    feeds become tasks (deduped by UID), events show on calendar.
 6. Necessities: quick notes per course, grade calculator, data export/import, keyboard shortcuts.
 7. Polish: empty states, responsive layout, PWA manifest, README with setup for each integration.
+8. Timetable: weekly grid from calendar classes, manual classes, UNSW lookup with swap and auto-pick.
+9. Notion and Obsidian: one three-way merge (`src/lib/connect/merge.ts`) with an adapter for each.
 
 ## Later (needs accounts / OAuth)
 - Microsoft Graph (Outlook/Teams assignments) and Canvas REST tokens for two-way sync.

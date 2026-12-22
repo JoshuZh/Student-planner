@@ -31,9 +31,33 @@ export interface CalEvent {
   url?: string;
   feedId?: string;
   courseId?: string;
+  /** Set when this comes from the timetable rather than a calendar feed. */
+  slotId?: string;
 }
 
-export type FeedKind = 'canvas' | 'moodle' | 'outlook' | 'teams' | 'other';
+/** A class that repeats every week. Times are local "HH:MM"; dates are "YYYY-MM-DD". */
+export interface ClassSlot {
+  id: string;
+  courseId?: string;
+  kind: string;
+  day: number;
+  start: string;
+  end: string;
+  location?: string;
+  from?: string;
+  to?: string;
+  /** Teaching weeks counted from `from` (week 1). Empty means every week. */
+  weeks?: number[];
+  /** Set when filled in by a course lookup, so it can be swapped for another class. */
+  option?: { activity: string; id: string };
+}
+
+export interface OfferOption { id: string; activity: string; section: string; full: boolean; times: { day: number; start: string; end: string; location?: string; weeks: number[] }[] }
+
+/** Every class a course runs in a term. */
+export interface CourseOffer { code: string; name: string; term: string; year: number; from?: string; to?: string; options: OfferOption[] }
+
+export type FeedKind = 'canvas' | 'moodle' | 'outlook' | 'teams' | 'timetable' | 'other';
 export type ImportMode = 'none' | 'assignments' | 'all';
 
 export interface Feed {
@@ -57,6 +81,8 @@ export interface Settings {
   theme: 'system' | 'light' | 'dark';
   pomo: { work: number; short: number; long: number; every: number };
   weekStartsMonday: boolean;
+  /** When set, new courses are looked up and added to the timetable automatically. */
+  unsw?: { term: string; year: number };
 }
 
 export interface State {
@@ -64,6 +90,9 @@ export interface State {
   courses: Course[];
   tasks: Task[];
   events: CalEvent[];
+  classes: ClassSlot[];
+  /** Looked-up class options, by course id. */
+  offers: Record<string, CourseOffer>;
   feeds: Feed[];
   sessions: FocusSession[];
   notes: Note[];

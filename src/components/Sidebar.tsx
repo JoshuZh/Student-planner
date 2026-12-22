@@ -34,6 +34,7 @@ export function Sidebar({ route, go }: { route: string; go: (r: string) => void 
       <Item r="upcoming" icon="upcoming" label="Upcoming" />
       <Item r="inbox" icon="inbox" label="All tasks" count={open.length} />
       <Item r="calendar" icon="calendar" label="Calendar" />
+      <Item r="timetable" icon="timetable" label="Timetable" />
       <Item r="focus" icon="focus" label="Focus" />
       <Item r="notes" icon="notes" label="Notes" />
 

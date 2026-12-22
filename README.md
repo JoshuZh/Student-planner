@@ -7,12 +7,14 @@ Inspired by Todoist's fast capture and Notion's quiet design.
 - **Quick add with natural language**: `Essay draft fri 5pm #HIST101 !1` sets the due date, course and priority.
 - **Today / Upcoming / All tasks** views, subtasks, notes, undo (Ctrl/⌘ Z) on every change.
 - **Calendar**: month and week views with classes, events and deadlines. Click a day to add a task.
+- **Timetable**: your week of classes, filled in from connected calendars. Click a time to add a class yourself. UNSW students can look classes up by course code, then click or drag a class to swap it for another time.
 - **Focus**: Pomodoro timer (configurable), linked to a task, with daily stats and streaks. Keeps running while you browse.
 - **Courses**: per-course tasks, notes and a **grade calculator** ("what do I need on the final?").
 - **Integrations**: Canvas, Moodle, Outlook and Teams via their calendar (.ics) links. Assignments become tasks, everything else shows on the calendar. Re-syncs hourly; completed state is kept.
-- **Command palette** (Ctrl/⌘ K), keyboard shortcuts (`Q` add task, `G` then `T/U/A/C/F/N` to navigate), light/dark theme, mobile layout, JSON backup/restore.
+- **Notion and Obsidian**: tasks and notes sync both ways.
+- **Command palette** (Ctrl/⌘ K), keyboard shortcuts (`Q` add task, `G` then `T/U/A/C/W/F/N` to navigate), light/dark theme, mobile layout, JSON backup/restore.
 
-All data stays in your browser (localStorage). Nothing is sent anywhere except calendar-feed requests, which go through the app's own small proxy.
+All data stays in your browser (localStorage). The app's own small server passes on requests to your calendar links, to Notion if you connect it, and to the public UNSW class data (course codes only) if you use that lookup.
 
 ## Run it
 ```bash
@@ -22,7 +24,7 @@ npm run dev        # http://localhost:5173 (includes the calendar-feed proxy)
 Production:
 ```bash
 npm run build
-npm start          # serves dist/ + /api/ics on http://localhost:4173 (PORT to change)
+npm start          # serves dist/ + /api on http://localhost:4173 (PORT to change)
 ```
 
 ## Connecting your accounts
@@ -32,12 +34,26 @@ npm start          # serves dist/ + /api/ics on http://localhost:4173 (PORT to c
 | Moodle | Calendar → Import or export calendars → Export → "Get calendar URL" |
 | Outlook | Outlook web → Settings → Calendar → Shared calendars → Publish a calendar → ICS link |
 | Teams | Teams meetings live in Outlook: publish your Outlook calendar as above |
+| Uni timetable | Your timetable site's Subscribe / Export / Calendar link (.ics) |
 
 Paste the link in **Integrations**. You can also import a downloaded `.ics` file.
 
+### Notion
+1. Create a connection in the [Notion developer portal](https://app.notion.com/developers/connections) and copy its token from the Configuration tab.
+2. In Notion, open the page to use, then ••• → Add connections → your connection.
+3. Paste the token in **Integrations** and pick the page. The planner adds "Planner tasks" and "Planner notes" databases there.
+
+### Obsidian
+Use Chrome or Edge, and choose your vault folder in **Integrations**. The planner only touches a `Planner` folder in it: `Planner/Tasks.md` (Tasks plugin format) and `Planner/Notes/*.md`.
+
+### How two-way sync behaves
+- Runs when the app opens, when you return to its tab, every 15 minutes, and when you press Sync.
+- If both sides changed the same task field, the planner wins. If both changed a note's text, you keep both versions.
+- Deleting is never copied across. Finished tasks are not sent unless they were synced while open.
+
 ## Development
 ```bash
-npm test           # vitest: quick-add parser, iCal parser/recurrence, feed merge, pomodoro, grades
+npm test           # vitest: quick-add parser, iCal parser/recurrence, feed merge, timetable, Notion/Obsidian sync, pomodoro, grades
 npm run typecheck
 ```
-Code map: `src/lib` holds pure logic (tested), `src/views` the pages, `src/components` shared UI, `proxy.mjs` the feed proxy used by both Vite and `server.mjs`. See `docs/PLAN.md` for the roadmap.
+Code map: `src/lib` holds pure logic (tested), `src/views` the pages, `src/components` shared UI, `src/lib/connect` two-way sync, `proxy.mjs` the local API used by both Vite and `server.mjs`. See `docs/PLAN.md` for the roadmap.

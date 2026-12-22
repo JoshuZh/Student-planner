@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useStore } from '../store';
 import { useUI } from '../ui';
+import { NotionCard, ObsidianCard } from '../components/Connections';
 import { Icon } from '../components/Icon';
 import { fetchFeed, mergeFeed, removeFeed } from '../lib/sync';
 import { parseIcs } from '../lib/ics';
@@ -13,6 +14,7 @@ export const KINDS: Record<FeedKind, { label: string; how: string[]; mode: Impor
   moodle: { label: 'Moodle', mode: 'assignments', how: ['Open Moodle → Calendar → “Import or export calendars” → Export calendar.', 'Choose “All courses” events and “Recent and next 60 days”.', 'Click “Get calendar URL”, copy it and paste below.'] },
   outlook: { label: 'Outlook', mode: 'none', how: ['Open Outlook on the web → Settings → Calendar → Shared calendars.', 'Under “Publish a calendar”, pick your calendar and “Can view all details”, then Publish.', 'Copy the ICS link and paste below.'] },
   teams: { label: 'Teams', mode: 'none', how: ['Teams meetings and class schedules live in your Outlook calendar.', 'Publish that calendar from Outlook (Settings → Calendar → Shared calendars → Publish) and paste the ICS link below.', 'Teams assignments also post to your Outlook calendar when your school enables it.'] },
+  timetable: { label: 'Uni timetable', mode: 'none', how: ['Open your university’s timetable site (Allocate+, MyTimetable, Syllabus Plus and similar).', 'Look for “Subscribe”, “Export” or “Calendar link” and copy the iCal / .ics link.', 'Paste it below. Your courses are created and your Timetable fills in.'] },
   other: { label: 'Other (.ics)', mode: 'none', how: ['Paste any iCal / webcal link: Google Calendar secret address, timetable apps, etc.'] },
 };
 
@@ -65,9 +67,13 @@ export function Integrations() {
   return (
     <div className="page">
       <h1>Integrations</h1>
-      <div className="sub">Connect Canvas, Moodle, Outlook and Teams with their calendar links. Assignments become tasks; classes and meetings show on your calendar. Links stay on this device.</div>
+      <div className="sub">Connect Canvas, Moodle, Outlook, Teams or your uni timetable with their calendar links: assignments become tasks, and classes fill your calendar and timetable. Notion and Obsidian sync your tasks and notes.</div>
 
-      <h2>Connected</h2>
+      <h2>Notes and tasks</h2>
+      <NotionCard />
+      <ObsidianCard />
+
+      <h2>Connected calendars</h2>
       {!state.feeds.length && <div className="small faint" style={{ padding: 6 }}>Nothing connected yet.</div>}
       {state.feeds.map((f) => (
         <div key={f.id} className="card">

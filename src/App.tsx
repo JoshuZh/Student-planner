@@ -6,13 +6,17 @@ import { Sidebar } from './components/Sidebar';
 import { Palette } from './components/Palette';
 import { TaskPanel } from './components/TaskPanel';
 import { Icon } from './components/Icon';
+import { useAutoSync } from './components/Connections';
 import { Inbox, Today, Upcoming } from './views/Lists';
 import { Calendar } from './views/Calendar';
+import { Timetable, fillFromUnsw } from './views/Timetable';
 import { Focus } from './views/Focus';
 import { NoteEditor, Notes } from './views/Notes';
 import { CourseView } from './views/Course';
 import { Integrations, syncFeed } from './views/Integrations';
 import { Settings } from './views/Settings';
+import { courseCode } from './lib/classes';
+import { coursesToFill } from './lib/unsw';
 import { cx } from './lib/util';
 
 const isTyping = (e: KeyboardEvent) => {
@@ -49,7 +53,7 @@ export function App() {
       if (mod || e.altKey) return;
       const key = e.key.toLowerCase();
       if (Date.now() - gPressed.current < 800) {
-        const map: Record<string, string> = { t: 'today', u: 'upcoming', a: 'inbox', c: 'calendar', f: 'focus', n: 'notes', s: 'settings', i: 'integrations' };
+        const map: Record<string, string> = { t: 'today', u: 'upcoming', a: 'inbox', c: 'calendar', w: 'timetable', f: 'focus', n: 'notes', s: 'settings', i: 'integrations' };
         gPressed.current = 0;
         if (map[key]) { e.preventDefault(); go(map[key]); }
         return;
@@ -78,12 +82,26 @@ export function App() {
     return () => clearInterval(i);
   }, [update]);
 
+  useAutoSync();
+
+  // Put new courses from connected accounts on the timetable, once each, if that's switched on.
+  const tried = useRef(new Set<string>());
+  const unsw = state.settings.unsw;
+  useEffect(() => {
+    if (!unsw) return;
+    const todo = coursesToFill(state, unsw.term, unsw.year).map((c) => ({ id: c.id, code: courseCode(c.name)! })).filter((c) => !tried.current.has(`${c.code} ${unsw.term} ${unsw.year}`));
+    if (!todo.length) return;
+    todo.forEach((c) => tried.current.add(`${c.code} ${unsw.term} ${unsw.year}`));
+    fillFromUnsw(todo, unsw.term, unsw.year, update).then((r) => { if (r.filled) ui.toast(`Added ${r.filled} ${r.filled === 1 ? 'course' : 'courses'} to your timetable`, true); });
+  }, [state.courses, state.offers, unsw, update]);
+
   const [base, arg] = route.split('/');
   let view;
   switch (base) {
     case 'upcoming': view = <Upcoming />; break;
     case 'inbox': view = <Inbox />; break;
     case 'calendar': view = <Calendar />; break;
+    case 'timetable': view = <Timetable />; break;
     case 'focus': view = <Focus />; break;
     case 'notes': view = arg ? <NoteEditor key={arg} id={arg} go={go} /> : <Notes go={go} />; break;
     case 'course': view = <CourseView key={arg} id={arg} go={go} />; break;
