@@ -11,6 +11,8 @@ import { Inbox, Today, Upcoming } from './views/Lists';
 import { Calendar } from './views/Calendar';
 import { Timetable, fillFromUnsw } from './views/Timetable';
 import { Focus } from './views/Focus';
+import { Lobby } from './views/Lobby';
+import { LobbyInvite } from './components/LobbyInvite';
 import { NoteEditor, Notes } from './views/Notes';
 import { CourseView } from './views/Course';
 import { Integrations, syncFeed } from './views/Integrations';
@@ -53,7 +55,7 @@ export function App() {
       if (mod || e.altKey) return;
       const key = e.key.toLowerCase();
       if (Date.now() - gPressed.current < 800) {
-        const map: Record<string, string> = { t: 'today', u: 'upcoming', a: 'inbox', c: 'calendar', w: 'timetable', f: 'focus', n: 'notes', s: 'settings', i: 'integrations' };
+        const map: Record<string, string> = { t: 'today', u: 'upcoming', a: 'inbox', c: 'calendar', w: 'timetable', f: 'focus', l: 'lobby', n: 'notes', s: 'settings', i: 'integrations' };
         gPressed.current = 0;
         if (map[key]) { e.preventDefault(); go(map[key]); }
         return;
@@ -103,6 +105,7 @@ export function App() {
     case 'calendar': view = <Calendar />; break;
     case 'timetable': view = <Timetable />; break;
     case 'focus': view = <Focus />; break;
+    case 'lobby': view = <Lobby invited={arg} go={go} />; break;
     case 'notes': view = arg ? <NoteEditor key={arg} id={arg} go={go} /> : <Notes go={go} />; break;
     case 'course': view = <CourseView key={arg} id={arg} go={go} />; break;
     case 'integrations': view = <Integrations />; break;
@@ -123,6 +126,7 @@ export function App() {
         {view}
       </main>
       {ui.openId && <TaskPanel />}
+      <LobbyInvite />
       {ui.palette && <Palette go={go} />}
     </div>
   );

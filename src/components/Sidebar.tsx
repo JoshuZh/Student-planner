@@ -4,12 +4,14 @@ import { useUI } from '../ui';
 import { ensureCourse } from '../actions';
 import { daysBetween } from '../lib/date';
 import { fmtClock } from '../lib/pomodoro';
+import { useLobby } from '../lobby';
 import { cx } from '../lib/util';
 import { Icon } from './Icon';
 
 export function Sidebar({ route, go }: { route: string; go: (r: string) => void }) {
   const { state, update } = useStore();
   const { setPalette, pomo, setSidebar } = useUI();
+  const lobby = useLobby();
   const [adding, setAdding] = useState<string | null>(null);
   const open = state.tasks.filter((t) => !t.done);
   const now = new Date();
@@ -17,7 +19,7 @@ export function Sidebar({ route, go }: { route: string; go: (r: string) => void 
   const nav = (r: string) => { go(r); if (window.innerWidth <= 820) setSidebar(false); };
 
   const Item = ({ r, icon, label, count }: { r: string; icon: string; label: string; count?: number }) => (
-    <button className={cx('nav', route === r && 'on')} onClick={() => nav(r)}>
+    <button className={cx('nav', (route === r || route.startsWith(`${r}/`)) && 'on')} onClick={() => nav(r)}>
       <span className="ico"><Icon name={icon} /></span>{label}{!!count && <span className="count">{count}</span>}
     </button>
   );
@@ -36,6 +38,7 @@ export function Sidebar({ route, go }: { route: string; go: (r: string) => void 
       <Item r="calendar" icon="calendar" label="Calendar" />
       <Item r="timetable" icon="timetable" label="Timetable" />
       <Item r="focus" icon="focus" label="Focus" />
+      <Item r="lobby" icon="lobby" label="Study lobby" count={lobby.members.length} />
       <Item r="notes" icon="notes" label="Notes" />
 
       <div className="side-label">Courses

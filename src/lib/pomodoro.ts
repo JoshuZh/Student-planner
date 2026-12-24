@@ -1,8 +1,10 @@
 export type Phase = 'work' | 'short' | 'long';
 export interface PomoConfig { work: number; short: number; long: number; every: number }
-export interface Timer { phase: Phase; endsAt?: number; remaining: number; round: number; taskId?: string }
+export interface Timer { phase: Phase; endsAt?: number; remaining: number; round: number; taskId?: string; /** Length in ms when it differs from the settings, e.g. joining a friend part-way. */ span?: number }
 
 export const minutesFor = (p: Phase, c: PomoConfig) => (p === 'work' ? c.work : p === 'short' ? c.short : c.long);
+
+export const lengthOf = (t: Timer, c: PomoConfig) => t.span ?? minutesFor(t.phase, c) * 60_000;
 
 export const initialTimer = (c: PomoConfig): Timer => ({ phase: 'work', remaining: c.work * 60_000, round: 1 });
 
