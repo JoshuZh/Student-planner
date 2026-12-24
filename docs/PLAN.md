@@ -22,6 +22,7 @@ Inspiration: Todoist (fast capture, Today/Upcoming) + Notion (quiet typography, 
 7. Polish: empty states, responsive layout, PWA manifest, README with setup for each integration.
 8. Timetable: weekly grid from calendar classes, manual classes, UNSW lookup with swap and auto-pick.
 9. Notion and Obsidian: one three-way merge (`src/lib/connect/merge.ts`) with an adapter for each.
+10. Study lobby: rooms over server-sent events (`lobby.mjs`), shared through the focus timer. Preset cheers only, no free chat.
 
 ## Later (needs accounts / OAuth)
 - Microsoft Graph (Outlook/Teams assignments) and Canvas REST tokens for two-way sync.

@@ -1,12 +1,12 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { useStore } from './store';
-import { initialTimer, minutesFor, nextPhase, remainingMs, type Timer } from './lib/pomodoro';
+import { initialTimer, lengthOf, minutesFor, nextPhase, remainingMs, type Timer } from './lib/pomodoro';
 import { uid } from './lib/util';
 
 interface Toast { msg: string; undo?: boolean }
 interface Pomo {
   timer: Timer; running: boolean; left: number;
-  start: () => void; pause: () => void; reset: () => void; skip: () => void; setTask: (id?: string) => void;
+  start: () => void; pause: () => void; reset: () => void; skip: () => void; /** Start focusing for this long, to finish together with a friend. */ focusFor: (ms: number) => void; setTask: (id?: string) => void;
 }
 interface UI {
   openTask: (id: string | null) => void; openId: string | null;
@@ -65,7 +65,9 @@ export function UIProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!running || left > 0) return;
     if (timer.phase === 'work') {
-      update((s) => ({ ...s, sessions: [...s.sessions, { id: uid(), start: new Date(timer.endsAt! - cfg.work * 60_000).toISOString(), minutes: cfg.work, taskId: timer.taskId }] }));
+      const ms = lengthOf(timer, cfg);
+      const minutes = Math.round(ms / 60_000);
+      if (minutes) update((s) => ({ ...s, sessions: [...s.sessions, { id: uid(), start: new Date(timer.endsAt! - ms).toISOString(), minutes, taskId: timer.taskId }] }));
     }
     const nxt = nextPhase(timer, cfg);
     setTimer(nxt);
@@ -89,6 +91,7 @@ export function UIProvider({ children }: { children: ReactNode }) {
     pause: () => setTimer((t) => ({ ...t, remaining: remainingMs(t), endsAt: undefined })),
     reset: () => setTimer((t) => ({ ...initialTimer(cfg), taskId: t.taskId })),
     skip: () => setTimer((t) => nextPhase({ ...t, endsAt: undefined }, cfg)),
+    focusFor: (ms) => { setTimer((t) => ({ phase: 'work', remaining: ms, span: ms, endsAt: Date.now() + ms, round: t.phase === 'work' ? t.round : 1, taskId: t.taskId })); setNow(Date.now()); },
     setTask: (taskId) => setTimer((t) => ({ ...t, taskId })),
   };
 

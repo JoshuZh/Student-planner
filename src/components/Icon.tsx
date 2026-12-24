@@ -5,6 +5,7 @@ const P: Record<string, string> = {
   calendar: 'M3 5h18v16H3zM3 10h18M8 3v4M16 3v4M8 14h2M14 14h2M8 17h2',
   timetable: 'M3 4h18v16H3zM3 9h18M9 4v16M15 4v16M9 14h6',
   focus: 'M12 21a8 8 0 100-16 8 8 0 000 16zM12 9v4l2 2M9 2h6',
+  lobby: 'M9 11a3.5 3.5 0 100-7 3.5 3.5 0 000 7zM2.5 20a6.5 6.5 0 0113 0M16 4.5a3.5 3.5 0 010 6.5M18 14.5a6.5 6.5 0 013.5 5.5',
   notes: 'M6 3h9l4 4v14H6zM14 3v5h5M9 12h7M9 16h7',
   grades: 'M4 20V10M10 20V4M16 20v-7M21 20H3',
   plug: 'M9 7V3M15 7V3M7 7h10v4a5 5 0 01-10 0zM12 16v5',

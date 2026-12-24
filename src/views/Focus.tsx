@@ -1,14 +1,14 @@
 import { useStore } from '../store';
 import { useUI } from '../ui';
 import { Icon } from '../components/Icon';
-import { fmtClock, minutesFor } from '../lib/pomodoro';
+import { fmtClock, lengthOf } from '../lib/pomodoro';
 import { addDays, sameDay, startOfDay } from '../lib/date';
 
 export function Focus() {
   const { state } = useStore();
   const { pomo, openTask } = useUI();
   const { timer, running, left } = pomo;
-  const total = minutesFor(timer.phase, state.settings.pomo) * 60_000;
+  const total = lengthOf(timer, state.settings.pomo);
   const frac = Math.min(1, Math.max(0, 1 - left / total));
   const R = 130, C = 2 * Math.PI * R;
   const color = timer.phase === 'work' ? 'var(--danger)' : 'var(--ok)';

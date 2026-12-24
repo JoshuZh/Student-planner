@@ -20,7 +20,7 @@ export function Palette({ go }: { go: (r: string) => void }) {
       { group: 'Actions', label: pomo.running ? 'Pause focus timer' : 'Start focus timer', icon: 'focus', run: () => (pomo.running ? pomo.pause() : pomo.start()) },
       { group: 'Actions', label: 'Toggle dark mode', icon: 'sun', run: () => update((s) => ({ ...s, settings: { ...s.settings, theme: document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark' } })) },
       nav('Today', 'today', 'today'), nav('Upcoming', 'upcoming', 'upcoming'), nav('All tasks', 'inbox', 'inbox'), nav('Calendar', 'calendar', 'calendar'), nav('Timetable', 'timetable', 'timetable'),
-      nav('Focus', 'focus', 'focus'), nav('Notes', 'notes', 'notes'), nav('Integrations', 'integrations', 'plug'), nav('Settings', 'settings', 'settings'),
+      nav('Focus', 'focus', 'focus'), nav('Study lobby', 'lobby', 'lobby'), nav('Notes', 'notes', 'notes'), nav('Integrations', 'integrations', 'plug'), nav('Settings', 'settings', 'settings'),
       ...state.courses.map((c) => nav(c.name, `course/${c.id}`, 'book')),
     ];
     const ql = q.toLowerCase().trim();

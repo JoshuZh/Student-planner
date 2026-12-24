@@ -59,7 +59,7 @@ export function Settings() {
       <h2>Keyboard shortcuts</h2>
       <table className="tbl small">
         <tbody>
-          {[['Ctrl/⌘ K', 'Search and commands'], ['Q', 'Add a task'], ['G then T / U / A / C / W / F / N', 'Go to Today, Upcoming, All, Calendar, Timetable, Focus, Notes'], ['Esc', 'Close panel'], ['Ctrl/⌘ Z', 'Undo']].map(([k, d]) => (
+          {[['Ctrl/⌘ K', 'Search and commands'], ['Q', 'Add a task'], ['G then T / U / A / C / W / F / L / N', 'Go to Today, Upcoming, All, Calendar, Timetable, Focus, Study lobby, Notes'], ['Esc', 'Close panel'], ['Ctrl/⌘ Z', 'Undo']].map(([k, d]) => (
             <tr key={k}><td style={{ width: 220 }}><span className="kbd">{k}</span></td><td>{d}</td></tr>
           ))}
         </tbody>

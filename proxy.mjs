@@ -1,4 +1,6 @@
-// Local API for things a browser can't call directly: calendar feeds, Notion and UNSW class times.
+// Local API for things a browser can't call directly: calendar feeds, Notion, UNSW class times and the study lobby.
+import { handleLobby } from './lobby.mjs';
+
 // Tiny calendar-feed proxy so the browser can read Canvas/Moodle/Outlook .ics links (they don't send CORS headers).
 // Only returns responses that are actually iCalendar data, caps size, and refuses private hosts.
 const MAX = 5 * 1024 * 1024;
@@ -101,7 +103,7 @@ export function handleApi(req, res) {
   if (path === '/api/ics') handleIcs(req, res);
   else if (path === '/api/unsw') handleUnsw(req, res);
   else if (path.startsWith('/api/notion/')) handleNotion(req, res);
-  else return false;
+  else return handleLobby(req, res);
   return true;
 }
 
